@@ -46,6 +46,18 @@ OPENAI_API_KEY=...  ANTHROPIC_API_KEY=...  GEMINI_API_KEY=...  npm start
 
 Voice input needs a browser that supports the Web Speech API (Chrome or Edge), and the page must be served from `localhost` or over HTTPS.
 
+## Deploy on Render (works from an iPad)
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/yassinezakkar2014-sudo/jarvis-)
+
+1. Click the button, sign in to Render (a GitHub account works) and press **Apply**.
+2. When the deploy is done, open the service's **Environment** tab and copy the generated `JARVIS_ACCESS_TOKEN`.
+3. Open the `https://jarvis-xxxx.onrender.com` URL. Paste the token to unlock, then add an API key in **Integrations**.
+
+On the free plan:
+- The service sleeps after 15 minutes without traffic. The first visit after that takes about a minute.
+- The disk is wiped on every redeploy or restart. That erases conversations, memories, documents, and keys entered in the app. To keep keys, set them as environment variables in Render. To keep everything, attach a Render Disk (paid) and set `JARVIS_DATA_DIR` to its mount path.
+
 ## Configuration
 
 | Variable | Default | Purpose |

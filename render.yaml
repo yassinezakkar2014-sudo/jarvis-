@@ -1,0 +1,25 @@
+# Render Blueprint — https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: jarvis
+    runtime: node
+    plan: free
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "22.20.0"
+      - key: HOST
+        value: 0.0.0.0
+      # Required sign-in token for the public URL. Render generates a random value;
+      # find it under Environment in the Render dashboard.
+      - key: JARVIS_ACCESS_TOKEN
+        generateValue: true
+      # Optional: set provider keys here instead of in the app's Integrations page.
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false

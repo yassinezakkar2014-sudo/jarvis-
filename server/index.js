@@ -26,6 +26,9 @@ const ACCESS_TOKEN = process.env.JARVIS_ACCESS_TOKEN || null;
 
 const app = express();
 app.disable('x-powered-by');
+if (process.env.RENDER || process.env.TRUST_PROXY) app.set('trust proxy', 1);
+app.get('/healthz', (req, res) => res.json({ ok: true }));
+
 app.use(express.json({ limit: '2mb' }));
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -37,13 +40,21 @@ app.use((req, res, next) => {
 const cookieToken = req => (req.headers.cookie || '').split(/;\s*/).find(c => c.startsWith('jarvis_token='))?.slice(13);
 const safeEq = (a, b) => a && b && a.length === b.length && crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b));
 
+const failures = new Map(); // ip -> { count, since }
 app.post('/api/auth', (req, res) => {
   if (!ACCESS_TOKEN) return res.json({ ok: true, required: false });
+  const f = failures.get(req.ip);
+  if (f && Date.now() - f.since > 15 * 60_000) failures.delete(req.ip);
+  if (failures.get(req.ip)?.count >= 10) return res.status(429).json({ error: 'Too many attempts. Try again in 15 minutes.' });
   if (!safeEq(String(req.body?.token || ''), ACCESS_TOKEN)) {
+    const cur = failures.get(req.ip) || { count: 0, since: Date.now() };
+    cur.count++; failures.set(req.ip, cur);
     log('warn', 'security', `Failed sign-in attempt from ${req.ip}`);
     return res.status(401).json({ error: 'Invalid access token' });
   }
-  res.setHeader('Set-Cookie', `jarvis_token=${encodeURIComponent(ACCESS_TOKEN)}; HttpOnly; SameSite=Strict; Path=/; Max-Age=2592000`);
+  failures.delete(req.ip);
+  const secure = req.secure ? '; Secure' : '';
+  res.setHeader('Set-Cookie', `jarvis_token=${encodeURIComponent(ACCESS_TOKEN)}; HttpOnly; SameSite=Strict; Path=/; Max-Age=2592000${secure}`);
   log('info', 'security', `Signed in from ${req.ip}`);
   res.json({ ok: true });
 });
