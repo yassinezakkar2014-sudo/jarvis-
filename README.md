@@ -1,5 +1,7 @@
 # J.A.R.V.I.S
 
+![JARVIS dashboard](docs/dashboard-preview.png)
+
 A personal AI assistant with a holographic, sci‑fi dashboard. The interface is built from real components: an animated canvas core, glass panels and live status. Every number and indicator on it comes from the backend.
 
 ## Features
